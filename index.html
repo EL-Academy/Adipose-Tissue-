@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digestive System Histology Quiz</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background:#f7f7f7;
+        margin:0;
+        padding:20px;
+    }
+    .container {
+        max-width: 800px;
+        margin: auto;
+        text-align:center;
+    }
+    h1 {
+        text-align:center;
+        color:#1e3a8a;
+        font-size:24px;
+        margin:10px 0 5px 0;
+    }
+    .timer-box {
+        background:#e8f0fe;
+        border-left:4px solid #1e3a8a;
+        padding:10px;
+        margin-top:10px;
+        text-align:center;
+        font-weight:bold;
+        border-radius:6px;
+        font-size:14px;
+    }
+    .question-box {
+        background:white;
+        padding:20px;
+        border-radius:10px;
+        margin-top:20px;
+        box-shadow:0 2px 5px rgba(0,0,0,0.1);
+        text-align:left;
+    }
+    #question-text {
+        color:#1e3a8a;
+        font-size:18px;
+        margin-bottom:15px;
+    }
+    button {
+        width:100%;
+        margin:6px 0;
+        padding:12px;
+        font-size:16px;
+        border-radius:6px;
+        border:1px solid #ccc;
+        cursor:pointer;
+        background:white;
+        text-align:left;
+        box-sizing:border-box;
+    }
+    .correct {
+        background:#d1fad1 !important;
+        border-color:#22c55e !important;
+    }
+    .wrong {
+        background:#ffe1e1 !important;
+        border-color:#ef4444 !important;
+    }
+    .nav-btns {
+        display:flex;
+        gap:10px;
+        margin-top:20px;
+    }
+    .nav-btns button {
+        flex:1;
+        text-align:center;
+    }
+    #results-box {
+        display:none;
+        background:rgb(19, 231, 30);
+        border-radius:10px;
+        padding:20px;
+        margin-top:20px;
+        box-shadow:0 2px 5px rgba(0,0,0,0.1);
+        text-align:center;
+    }
+    #explanation {
+        margin-top:10px;
+        color:#444;
+        font-size:14px;
+    }
+
+    /* Mobile */
+    @media (max-width: 600px) {
+        body { padding:10px; }
+        h1 { font-size:20px; }
+        .question-box { padding:15px; }
+        button { font-size:15px; padding:10px; }
+        .timer-box { font-size:13px; }
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Adipose Tissue Quiz</h1>
+
+    <div class="timer-box">
+        Total Exam Time (Auto): <span id="timer">--:--</span>
+    </div>
+
+    <div id="quiz-box" class="question-box">
+        <h2 id="question-text">Loading...</h2>
+        <div id="options"></div>
+        <div id="explanation"></div>
+    </div>
+
+    <div class="nav-btns">
+        <button id="prev" disabled>Previous</button>
+        <button id="finish" style="background:#dc2626; color:white;">Finish</button>
+        <button id="next" disabled style="background:#1e3a8a; color:white;">Next</button>
+    </div>
+
+    <div id="results-box">
+        <h2>Quiz Complete</h2>
+        <p id="score"></p>
+        <p id="time-used"></p>
+        <button onclick="location.reload()">Restart</button>
+    </div>
+
+</div>
+
+<script>
+/* QUESTIONS */
+const questions = [
+  {
+    "q": "A histology slide shows cells with a 'signet ring' appearance, characterized by a single large lipid droplet that displaces the nucleus to the periphery. Which tissue type is being described?",
+    "options": [
+      "Brown Adipose Tissue",
+      "White Adipose Tissue",
+      "Reticular Connective Tissue",
+      "Hyaline Cartilage"
+    ],
+    "answer": "White Adipose Tissue",
+    "explanation": "White Adipose Tissue (WAT) consists of unilocular adipocytes where a single large lipid droplet occupies about 90% of the cell volume, compressing the nucleus and cytoplasm to the periphery."
+  },
+  {
+    "q": "A newborn infant is at risk of hypothermia. Which specialized tissue helps offset heat loss in neonates through non-shivering thermogenesis?",
+    "options": [
+      "White Adipose Tissue",
+      "Yellow Bone Marrow",
+      "Brown Adipose Tissue",
+      "Skeletal Muscle"
+    ],
+    "answer": "Brown Adipose Tissue",
+    "explanation": "Brown Adipose Tissue (BAT) is abundant in newborns and functions in heat production via non-shivering thermogenesis to prevent lethal hypothermia."
+  },
+  {
+    "q": "What is the primary protein responsible for the thermogenic function of mitochondria in brown adipocytes?",
+    "options": [
+      "Leptin",
+      "Adiponectin",
+      "Uncoupling protein 1 (UCP1)",
+      "Type III Collagen"
+    ],
+    "answer": "Uncoupling protein 1 (UCP1)",
+    "explanation": "Mitochondria in brown adipocytes contain uncoupling protein 1 (UCP1), which uncouples oxidative phosphorylation to generate heat instead of ATP."
+  },
+  {
+    "q": "Which of the following hormones is secreted by adipocytes to regulate appetite via hypothalamic receptors?",
+    "options": [
+      "Insulin",
+      "Leptin",
+      "Resistin",
+      "Adiponectin"
+    ],
+    "answer": "Leptin",
+    "explanation": "Leptin is an adipokine secreted by adipocytes that regulates appetite by acting on hypothalamic receptors and influences energy expenditure."
+  },
+  {
+    "q": "During a physical examination, a patient is found to have a soft, mobile, subcutaneous mass on their back. A biopsy reveals a benign tumor of mature adipocytes. What is the most likely diagnosis?",
+    "options": [
+      "Lipodystrophy",
+      "Lipoma",
+      "Fibroma",
+      "Sarcoma"
+    ],
+    "answer": "Lipoma",
+    "explanation": "A lipoma is a benign tumor composed of mature adipocytes, typically presenting as a soft, mobile mass in the subcutaneous tissue."
+  },
+  {
+    "q": "In a patient with chronic obesity, which of the following changes is typically observed in their adipose tissue?",
+    "options": [
+      "Increased insulin sensitivity",
+      "Decrease in leptin secretion",
+      "Chronic low-grade inflammation",
+      "Transformation of white fat to brown fat"
+    ],
+    "answer": "Chronic low-grade inflammation",
+    "explanation": "Obesity involves excessive adipose accumulation and is characterized by adipocyte hypertrophy, hyperplasia, and chronic low-grade inflammation."
+  },
+  {
+    "q": "Which histological feature distinguishes brown adipocytes from white adipocytes?",
+    "options": [
+      "Unilocular lipid storage",
+      "Flattened peripheral nucleus",
+      "Multilocular lipid droplets and central nucleus",
+      "Lack of vascularization"
+    ],
+    "answer": "Multilocular lipid droplets and central nucleus",
+    "explanation": "Brown adipocytes are multilocular (containing many small lipid droplets) and have a centrally located nucleus, whereas white adipocytes are unilocular with a peripheral nucleus]."
+  },
+  {
+    "q": "A researcher uses a silver stain to visualize the structural framework supporting individual adipocytes. Which fibers are they likely observing?",
+    "options": [
+      "Elastic fibers",
+      "Type I Collagen fibers",
+      "Reticular fibers",
+      "Muscle fibers"
+    ],
+    "answer": "Reticular fibers",
+    "explanation": "Reticular fibers (Type III collagen) form delicate networks that provide structural support for adipose tissue and are visualized using silver stains."
+  },
+  {
+    "q": "Where is the most common site to find brown adipose tissue in an adult human?",
+    "options": [
+      "Greater omentum",
+      "Subcutaneous abdominal wall",
+      "Cervical and supraclavicular regions",
+      "Bone marrow"
+    ],
+    "answer": "Cervical and supraclavicular regions",
+    "explanation": "While brown fat is markedly reduced in adults compared to newborns, small depots persist in regions such as the cervical and supraclavicular depots[cite."
+  },
+  {
+    "q": "Which adipokine is known to increase insulin sensitivity but decreases in concentration as a person becomes more obese?",
+    "options": [
+      "Resistin",
+      "Leptin",
+      "Adiponectin",
+      "Glucagon"
+    ],
+    "answer": "Adiponectin",
+    "explanation": "Adiponectin is a hormone secreted by adipose tissue that increases insulin sensitivity and has anti-inflammatory properties, but its levels decrease in cases of obesity."
+  }
+];
+// replace questions////////////
+
+/* STATE */
+let index = 0;
+let score = 0;
+let answered = Array(questions.length).fill(null);
+
+/* AUTO TIME = #questions × 1.5 minutes */
+let timeLeft = questions.length * 90;
+
+function startTimer() {
+    const timerEl = document.getElementById("timer");
+    const x = setInterval(() => {
+        let m = Math.floor(timeLeft / 60);
+        let s = timeLeft % 60;
+        timerEl.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        timeLeft--;
+
+        if (timeLeft < 0) {
+            clearInterval(x);
+            finishQuiz(true);
+        }
+    }, 1000);
+}
+
+startTimer();
+
+/* DISPLAY QUESTION */
+function loadQuestion() {
+    const q = questions[index];
+    document.getElementById("question-text").textContent = `Q${index+1}. ${q.q}`;
+    const optBox = document.getElementById("options");
+    const exp = document.getElementById("explanation");
+
+    optBox.innerHTML = "";
+    exp.textContent = "";
+
+    q.options.forEach((opt)=>{
+        let btn = document.createElement("button");
+        btn.textContent = opt;
+
+        if (answered[index] !== null) {
+            btn.disabled = true;
+            if (opt === q.answer) btn.classList.add("correct");
+            if (opt === answered[index] && opt !== q.answer) btn.classList.add("wrong");
+        } else {
+            btn.onclick = ()=> selectOption(opt);
+        }
+
+        optBox.appendChild(btn);
+    });
+
+    if (answered[index] !== null) {
+        exp.innerHTML = `<b>Explanation:</b> ${q.explanation}`;
+        document.getElementById("next").disabled = false;
+    } else {
+        document.getElementById("next").disabled = true;
+    }
+
+    document.getElementById("prev").disabled = index === 0;
+}
+
+/* SELECT */
+function selectOption(opt) {
+    const q = questions[index];
+    if (answered[index] !== null) return;
+    answered[index] = opt;
+    if (opt === q.answer) score++;
+    loadQuestion();
+}
+
+/* NAV */
+document.getElementById("prev").onclick = ()=>{
+    if (index > 0) { index--; loadQuestion(); }
+};
+document.getElementById("next").onclick = ()=>{
+    if (index < questions.length - 1) { index++; loadQuestion(); }
+    else finishQuiz(false);
+};
+document.getElementById("finish").onclick = ()=> finishQuiz(false);
+
+/* FINISH */
+function finishQuiz(auto=false) {
+    document.getElementById("quiz-box").style.display = "none";
+    document.querySelector(".nav-btns").style.display = "none";
+
+    document.getElementById("results-box").style.display = "block";
+    document.getElementById("score").textContent = `Your Score: ${score} / ${questions.length}`;
+
+    let used = (questions.length*90 - timeLeft);
+    if (used < 0) used = questions.length*90;
+    let m = Math.floor(used/60);
+    let s = used%60;
+
+    document.getElementById("time-used").textContent =
+        `Time Used: ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${auto ? "(Time Over)" : ""}`;
+}
+
+/* START */
+loadQuestion();
+</script>
+
+</body>
+</html>
